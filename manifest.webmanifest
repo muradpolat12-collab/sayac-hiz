@@ -1,0 +1,11 @@
+{
+  "name": "Gişeden Gişeye",
+  "short_name": "Gişe Sayacı",
+  "description": "Gişeler arası ortalama hız ve yol sayacı",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#171b21",
+  "theme_color": "#171b21",
+  "lang": "tr",
+  "orientation": "portrait"
+}
