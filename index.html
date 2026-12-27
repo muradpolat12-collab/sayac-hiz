@@ -99,6 +99,25 @@ body[data-t=gunduz] button:not(#go,#end,#pause,#lim button){background:#fbf5e6;b
 body[data-t=gunduz] #km,body[data-t=gunduz] #cur,body[data-t=gunduz] li{background:#fbf5e6}
 body[data-t=gunduz] #lim button{background:#fbf5e6}
 #app #hist,#app #log{display:none!important}
+#fixrow{display:none!important}
+
+/* görsel cila */
+body:not([data-t=gunduz]):not([data-t=siyah]):not(.over){background-image:radial-gradient(120% 50% at 50% 0,#ffffff1c,transparent 70%)}
+#big{letter-spacing:2px;text-shadow:0 3px 12px #0006}
+body[data-t=gunduz] #big{text-shadow:none}
+.box{border-radius:16px;font-weight:700}
+.box b{letter-spacing:6px;text-shadow:0 0 14px #ffd23f88}
+#app button{border-radius:14px;letter-spacing:.3px}
+#app .grid button{border-radius:18px}
+#go{box-shadow:0 4px 0 #9c7400,0 6px 18px #ffc21a55!important}
+#end{box-shadow:0 4px 0 #6d0a0e,0 6px 16px #e5383f44!important}
+#pause{box-shadow:0 4px 0 #0f355f,0 6px 16px #2f7dd144!important}
+#lim button{transition:transform .15s}
+#lim .on{transform:scale(1.12)}
+#km,#cur{border-radius:14px}
+#res{min-height:22px}
+#gps{opacity:.75;margin-top:3px}
+#app .grid{grid-template-columns:repeat(4,1fr);width:min(100%,46vh)}
 </style>
 </head>
 <body>
@@ -111,7 +130,7 @@ body[data-t=gunduz] #lim button{background:#fbf5e6}
 <button id="go"></button><button id="end">Bitir</button><button id="pause"></button>
 <button id="mid">Ortalama?</button><button id="say">🔊 Söyle</button><button id="reset">Sıfırla</button>
 </div>
-<label for="km">Kayıtlı km</label>
+<label for="km">Başlangıç km</label>
 <input id="km" inputmode="decimal" placeholder="ilk km’yi yaz">
 <div class="row" id="adj"></div>
 <button id="mic" style="width:100%;padding:10px">🎤 Km’yi söyle</button>
@@ -132,28 +151,32 @@ const maxKm=()=>Math.floor((d.km0+d.lim*secs()/3600)*10)/10;
 const avg=s=>Math.round((d.km-d.km0)/s*3600);
 const speak=t=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';speechSynthesis.speak(u)};
 const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};
-const showKm=()=>$('km').value=d.km?fmt(d.km):'';
-function setKm(n){if(d.start&&d.est)d.bad=true;d.km=Math.max(0,Math.round(n*10)/10);note='';showKm();save();draw()}
+const startKm=()=>d.start&&!d.mark?d.km0:d.km;
+const showKm=()=>{if(document.activeElement!==$('km'))$('km').value=startKm()?fmt(startKm()):''};
+function changeStart(v){
+  if(d.start&&!d.mark){d.km+=v-d.km0; d.km0=v; d.est=d.bad=false} else d.km=v;
+}
+function setKm(n){changeStart(Math.max(0,Math.round(n*10)/10));note='';showKm();save();draw()}
 
 function button(box,text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;$(box).append(b)}
 [40,50,60,70,80,85,90,100,110,120,130,140].forEach(v=>button('lim',v,()=>{d.lim=v;save();draw()}));
-[-10,-1,-0.1,0.1,1,10].forEach(n=>button('adj',(n>0?'+':'−')+String(Math.abs(n)).replace('.',','),()=>setKm(d.km+n)));
-[-100,100].forEach(n=>button('adj',(n>0?'+':'−')+'100',()=>setKm(d.km+n)));
+[-10,-1,-0.1,0.1,1,10].forEach(n=>button('adj',(n>0?'+':'−')+String(Math.abs(n)).replace('.',','),()=>setKm(startKm()+n)));
+[-100,100].forEach(n=>button('adj',(n>0?'+':'−')+'100',()=>setKm(startKm()+n)));
 
 [-10,-1,-0.1,0.1,1,10].forEach(n=>button('fixrow',(n>0?'+':'−')+String(Math.abs(n)).replace('.',','),()=>{
-  if(!d.start||d.mark) return setKm(d.km+n);
+  if(!d.start||d.mark) return setKm(startKm()+n);
   d.km0=Math.max(0,Math.round((d.km0+n)*10)/10);
   d.km=Math.max(0,d.km+n);
   d.est=d.bad=false; note='Başlangıç km’si düzeltildi';
   showKm(); save(); draw();
 }));
 
-$('km').oninput=()=>{if(d.start&&d.est)d.bad=true;d.km=parseFloat($('km').value.replace(',','.'))||0;note='';save();draw()};
+$('km').oninput=()=>{changeStart(parseFloat($('km').value.replace(',','.'))||0);note='';save();draw()};
 
 function record(){
   const s=secs();
   if(d.bad){note='Başlangıç tahmini olduğu için ortalama hesaplanamaz';return false}
-  if(d.km<=d.km0||s<10){note='Önce kayıtlı km’yi şimdiki sayaca getir';return false}
+  if(d.km<=d.km0||s<10){note='Önce başlangıç km’yi şimdiki sayaca getir';return false}
   const a=avg(s);
   d.log.unshift({a,km:d.km-d.km0,t:clock(s),son:d.km,lim:d.lim});
   d.log=d.log.slice(0,8);
@@ -180,13 +203,13 @@ $('go').onclick=()=>{
   }
   save(); draw();
 };
-$('end').onclick=()=>{if(record()||d.est)stop();save();draw()};
+$('end').onclick=()=>{const v=d.km>d.km0?Math.round(d.km*10)/10:maxKm(); if(!record())note='Ölçüm bitti'; stop(); d.km=d.cur=v; showKm();save();draw()};
 $('pause').onclick=()=>{
   if(d.pause){d.start+=Date.now()-d.pause;d.pause=0;awake()} else d.pause=Date.now();
   save(); draw();
 };
 $('mid').onclick=()=>{
-  note=d.bad?'Başlangıç tahmini, ortalama hesaplanamaz':d.km>d.km0&&secs()>10?'Şu an ortalaman '+avg(secs()):'Önce kayıtlı km’yi şimdiki sayaca getir';
+  note=d.bad?'Başlangıç tahmini, ortalama hesaplanamaz':d.km>d.km0&&secs()>10?'Şu an ortalaman '+avg(secs()):'Önce başlangıç km’yi şimdiki sayaca getir';
   speak(note); draw();
 };
 const tell=()=>speak(d.start&&!d.mark?'Sayacın en fazla '+fmt(maxKm())+' olmalı':$('msg').textContent);
@@ -217,11 +240,11 @@ function draw(){
   [...$('lim').children].forEach(b=>b.className=+b.textContent===d.lim?'on':'');
   $('top').textContent=run?(d.mark?'Bölüm süresi (durdu)':d.pause?'Duraklatıldı':'Bölüm süresi'):'Hazır';
   $('big').textContent=clock(secs());
-  $('max').textContent=run&&!d.mark?fmt(maxKm()):'–';
+  $('max').textContent=run&&!d.mark?fmt(maxKm()):!run&&d.km?fmt(d.km):'–';
   $('lbl').textContent=d.est?'Sayaç en fazla (tahmini)':'Sayaç en fazla';
   $('rel').textContent=run&&!d.mark?fmt(Math.floor(d.lim*secs()/360)/10):'–';
   $('fix').hidden=false;
-  $('fixlbl').textContent=run&&!d.mark?'Başlangıç km '+fmt(d.km0)+' (yanlışsa düzelt)':'Km '+fmt(d.km)+' (yanlışsa düzelt)';
+  $('fixlbl').textContent='Başlangıç km '+fmt(startKm())+' (yanlışsa düzelt)'; showKm();
   $('go').textContent=!run?'Başlat':d.mark?'✔ Km doğru':'Gişeye vardım';
   $('pause').textContent=d.pause?'▶ Devam':'⏸ Duraklat';
   $('pause').disabled=!run||!!d.mark;
@@ -234,22 +257,37 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d.start)a
 setInterval(()=>{draw();if(d.start&&!d.mark&&!d.pause&&Date.now()-spoken>300000){spoken=Date.now();tell()}},500);
 showKm(); draw();
 
-let last=null;
-if(navigator.geolocation) navigator.geolocation.watchPosition(p=>{
-  const c=p.coords, cur={lat:c.latitude,lon:c.longitude,t:Date.now(),v:c.speed};
-  if(c.accuracy>60){$('gps').textContent='GPS zayıf';return}
-  gpsT=Date.now(); gpsV=c.speed!=null?c.speed*3.6:null; $('gps').textContent='GPS çalışıyor, km kendiliğinden ilerler';
-  if(last&&d.start&&!d.pause&&!d.mark){
-    const dt=(cur.t-last.t)/1000, q=Math.PI/180;
-    const line=6371000*Math.hypot((cur.lon-last.lon)*q*Math.cos(cur.lat*q),(cur.lat-last.lat)*q);
-    const m=dt<5&&c.speed!=null?(c.speed+(last.v??c.speed))/2*dt:line>8?line:0;
-    if(!m&&dt<30) return;
-    d.km+=m/1000; d.trip=(d.trip||0)+m/1000; save();
-    if(document.activeElement!==$('km')) showKm();
+// GPS: son nokta saklanır, sayfa yenilense de yol kaybolmaz
+let last=d.start&&d.pos&&Date.now()-d.pos.t<1800000?d.pos:null, watch=null, badFix=0;
+const metres=(a,b)=>{const q=Math.PI/180;return 6371000*Math.hypot((b.lon-a.lon)*q*Math.cos((a.lat+b.lat)*q/2),(b.lat-a.lat)*q)};
+function onFix(p){
+  const c=p.coords, cur={lat:c.latitude,lon:c.longitude,t:Date.now(),v:c.speed,acc:c.accuracy};
+  if(c.accuracy>50){$('gps').textContent='GPS zayıf (±'+Math.round(c.accuracy)+' m), yol sayılamıyor olabilir';return}
+  const dt=last?(cur.t-last.t)/1000:0, line=last?metres(last,cur):0;
+  if(last&&line/Math.max(dt,1)>75&&++badFix<3) return; // imkânsız sıçrama
+  badFix=0;
+  gpsT=cur.t;
+  gpsV=c.speed!=null?c.speed*3.6:dt>0&&dt<10?line/dt*3.6:null;
+  $('gps').textContent='GPS çalışıyor (±'+Math.round(c.accuracy)+' m)';
+  if(last&&d.start&&!d.pause&&!d.mark&&dt>0){
+    let m=0;
+    const still=c.speed!=null&&c.speed<1;
+    if(dt<5&&c.speed!=null) m=still?0:(c.speed+(last.v??c.speed))/2*dt;
+    else if(line>Math.max(10,c.accuracy)) m=line;
+    else if(dt<60&&!still) return; // küçük hareket birikene kadar bekle
+    m*=Math.max(0,Math.min(1,(cur.t-d.start)/1000/dt));
+    d.km+=m/1000; d.trip=(d.trip||0)+m/1000; showKm();
   }
-  last=cur;
-},e=>$('gps').textContent=!/^https:|^http:\/\/localhost/.test(location.href)?'GPS engelli: dosya https adresinden açılmadı':e.code===1?'Konum izni verilmedi: site ayarlarından izin ver':'GPS sinyali bekleniyor, açık alanda dene',{enableHighAccuracy:true,maximumAge:0});
-else $('gps').textContent='GPS yok: km’yi butonlarla ayarla';
+  last=cur; if(d.start){d.pos=cur; save()}
+}
+function startGps(){
+  if(!navigator.geolocation){$('gps').textContent='GPS yok: km’yi butonlarla ayarla';return}
+  if(watch!=null) navigator.geolocation.clearWatch(watch);
+  watch=navigator.geolocation.watchPosition(onFix,e=>$('gps').textContent=!/^https:|^http:\/\/localhost/.test(location.href)?'GPS engelli: dosya https adresinden açılmadı':e.code===1?'Konum izni verilmedi: site ayarlarından izin ver':'GPS sinyali bekleniyor, açık alanda dene',{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+}
+startGps();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)startGps()});
+setInterval(()=>{if(gpsT&&Date.now()-gpsT>15000)$('gps').textContent='GPS sinyali '+Math.round((Date.now()-gpsT)/1000)+' sn’dir yok'},1000);
 
 // tek ekran düzeni
 const app=document.createElement('div'); app.id='app';
@@ -260,7 +298,7 @@ const lbl=document.querySelector('label[for=km]'); lbl.before(kmrow); kmrow.appe
 const grid=document.querySelector('.grid');
 const fit=()=>{app.style.zoom=1; if($('log').hidden) for(let i=0;i<3;i++){const h=app.getBoundingClientRect().height; if(h>innerHeight-10) app.style.zoom=(+app.style.zoom)*(innerHeight-10)/h} };
 grid.append($('mic')); $('mic').textContent='🎤 Km söyle';
-const h=document.createElement('button'); h.textContent='Geçmiş';
+const h=document.createElement('button'); h.id='hist'; h.textContent='Geçmiş';
 h.onclick=()=>{$('log').hidden=!$('log').hidden;fit()};
 grid.append(h); $('log').hidden=true;
 addEventListener('resize',fit);
@@ -271,31 +309,33 @@ fit();
 // bağımsız şimdiki km
 const box=document.createElement('div');
 box.style.cssText='border:2px solid #2f7dd1;border-radius:12px;padding:4px;margin-top:4px';
-box.innerHTML='<div style="display:flex;gap:8px;align-items:center"><label for="cur" style="white-space:nowrap">Şimdiki km</label><input id="cur" inputmode="decimal" placeholder="ortalama için" style="width:100%;font-size:22px;font-weight:800;text-align:center;background:#fff;color:#14181a"></div><div class="row" id="curadj" style="grid-template-columns:repeat(8,1fr);gap:3px;margin:4px 0 0"></div><b id="res" style="display:block;font-size:18px;color:#ffd23f">Ortalama için km’yi ayarla</b>';
+box.innerHTML='<div style="display:flex;gap:8px;align-items:center"><label for="cur" style="white-space:nowrap">Şimdiki km</label><input id="cur" inputmode="decimal" placeholder="ortalama için" style="width:100%;font-size:22px;font-weight:800;text-align:center;background:#fff;color:#14181a"></div><div class="row" id="curadj" style="grid-template-columns:repeat(8,1fr);gap:3px;margin:4px 0 0"></div><b id="res" style="display:block;font-size:18px;color:#ffd23f">Ortalama için butona bas</b>';
 $('gps').before(box);
 // elle değiştirilmediyse sayaçtaki rakamı takip eder
 const edited=()=>d.start&&d.curK===d.km0&&Date.now()-d.curT<60000;
 const mark=()=>{d.curT=Date.now();d.curK=d.km0;d.curS=secs();$('res').textContent='Ortalamaya bas';save()};
 const follow=()=>{
+  if(!d.start){if(document.activeElement!==$('cur')){d.cur=d.km; $('cur').value=d.cur?fmt(d.cur):''} return}
   if((edited()&&!gpsOn())||document.activeElement===$('cur')) return;
-  d.cur=d.start&&!gpsOn()?maxKm():d.km; $('cur').value=d.cur?fmt(d.cur):'';
+  d.cur=d.start&&!(gpsT>d.start)?maxKm():d.km; $('cur').value=d.cur?fmt(d.cur):'';
 };
 [-100,-10,-1,-0.1,0.1,1,10,100].forEach(n=>button('curadj',(n>0?'+':'−')+String(Math.abs(n)).replace('.',','),()=>{
-  d.cur=Math.max(0,Math.round((d.cur+n)*10)/10); $('cur').value=fmt(d.cur); if(gpsOn()){d.km=d.cur; showKm()} mark();
+  d.cur=Math.max(0,Math.round((d.cur+n)*10)/10); $('cur').value=fmt(d.cur); if(!d.start||gpsOn()){d.km=d.cur; showKm(); draw()} mark();
 }));
-$('cur').oninput=()=>{d.cur=parseFloat($('cur').value.replace(',','.'))||0; if(gpsOn()&&d.cur>d.km0) d.km=d.cur; mark()};
+$('cur').oninput=()=>{d.cur=parseFloat($('cur').value.replace(',','.'))||0; if(!d.start||(gpsOn()&&d.cur>d.km0)){d.km=d.cur; showKm(); draw()} mark()};
 $('mid').onclick=()=>{
   let t;
   if(d.start&&gpsOn()){d.cur=d.km;d.curS=secs();d.curK=d.km0;d.curT=Date.now()}
+  if(d.start&&!edited()) d.curS=secs();
   if(!d.start) t='Önce Başlat’a bas';
-  else if(!edited()) t='Önce şimdiki km’yi arabanın sayacına göre ayarla';
   else if(!(d.cur>d.km0)) t='Şimdiki km, '+fmt(d.km0)+' sayısından büyük olmalı';
   else if(d.curS<10) t='Birkaç saniye sonra tekrar dene';
   else {
     const a=Math.round((d.cur-d.km0)/d.curS*3600);
     t='Ortalaman '+a+' km/sa'+(a>d.lim?', limiti aştın':'')+(d.est?' (başlangıç tahmini, gerçek daha yüksek olabilir)':'');
   }
-  $('res').textContent=t; speak(t); fit();
+  if(d.start&&edited()) d.curT=Date.now()-53000; // 7 sn sonra yine takip
+  $('res').textContent=t; speak(t); save(); fit();
 };
 follow(); setInterval(follow,500);
 fit();
