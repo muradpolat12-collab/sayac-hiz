@@ -98,6 +98,7 @@ body[data-t=gunduz]:not(.over){background:#f3e9d2}
 body[data-t=gunduz] button:not(#go,#end,#pause,#lim button){background:#fbf5e6;box-shadow:0 3px 0 #cbbd9a}
 body[data-t=gunduz] #km,body[data-t=gunduz] #cur,body[data-t=gunduz] li{background:#fbf5e6}
 body[data-t=gunduz] #lim button{background:#fbf5e6}
+#app #hist,#app #log{display:none!important}
 </style>
 </head>
 <body>
@@ -119,7 +120,7 @@ body[data-t=gunduz] #lim button{background:#fbf5e6}
 
 <script>
 const $=id=>document.getElementById(id);
-let d={lim:120,km:0,log:[]}, note='', sure=0, lock, spoken=Date.now(), gpsT=0;
+let d={lim:120,km:0,log:[]}, note='', sure=0, lock, spoken=Date.now(), gpsT=0, gpsV=null;
 const gpsOn=()=>Date.now()-gpsT<15000;
 try{d=JSON.parse(localStorage.getItem('sayac3'))||d}catch(e){}
 const save=()=>{try{localStorage.setItem('sayac3',JSON.stringify(d))}catch(e){}};
@@ -166,16 +167,16 @@ $('go').onclick=()=>{
   note='';
   if(!d.start){
     if(!d.km) note='Önce arabanın km’sini gir';
-    else {d.start=Date.now();d.km0=d.km;d.mark=d.pause=0;d.est=d.bad=false;spoken=Date.now();awake()}
+    else {d.trip=0;d.start=Date.now();d.km0=d.km;d.mark=d.pause=0;d.est=d.bad=false;spoken=Date.now();awake()}
   } else if(!d.mark){
     if(secs()<10) return;
     d.pause=0;
     if(!d.bad&&d.km>d.km0&&record()) d.est=false;
     else if(d.bad){d.est=false; note='Yeni bölüm, yazdığın km’den başladı'}
     else {d.km=maxKm(); d.est=true; note='Yeni bölüm. Başlangıç km’si tahmini'; showKm()}
-    d.bad=false; d.km0=d.km; d.start=spoken=Date.now();
+    d.bad=false; d.km0=d.km; d.trip=0; d.start=spoken=Date.now();
   } else if(record()){
-    d.km0=d.km; d.start=d.mark; d.mark=0;
+    d.km0=d.km; d.trip=0; d.start=d.mark; d.mark=0;
   }
   save(); draw();
 };
@@ -237,17 +238,17 @@ let last=null;
 if(navigator.geolocation) navigator.geolocation.watchPosition(p=>{
   const c=p.coords, cur={lat:c.latitude,lon:c.longitude,t:Date.now(),v:c.speed};
   if(c.accuracy>60){$('gps').textContent='GPS zayıf';return}
-  gpsT=Date.now(); $('gps').textContent='GPS çalışıyor, km kendiliğinden ilerler';
+  gpsT=Date.now(); gpsV=c.speed!=null?c.speed*3.6:null; $('gps').textContent='GPS çalışıyor, km kendiliğinden ilerler';
   if(last&&d.start&&!d.pause&&!d.mark){
     const dt=(cur.t-last.t)/1000, q=Math.PI/180;
     const line=6371000*Math.hypot((cur.lon-last.lon)*q*Math.cos(cur.lat*q),(cur.lat-last.lat)*q);
     const m=dt<5&&c.speed!=null?(c.speed+(last.v??c.speed))/2*dt:line>8?line:0;
     if(!m&&dt<30) return;
-    d.km+=m/1000; save();
+    d.km+=m/1000; d.trip=(d.trip||0)+m/1000; save();
     if(document.activeElement!==$('km')) showKm();
   }
   last=cur;
-},()=>{$('gps').textContent='GPS kapalı: km’yi butonlarla ayarla'},{enableHighAccuracy:true,maximumAge:0});
+},e=>$('gps').textContent=!/^https:|^http:\/\/localhost/.test(location.href)?'GPS engelli: dosya https adresinden açılmadı':e.code===1?'Konum izni verilmedi: site ayarlarından izin ver':'GPS sinyali bekleniyor, açık alanda dene',{enableHighAccuracy:true,maximumAge:0});
 else $('gps').textContent='GPS yok: km’yi butonlarla ayarla';
 
 // tek ekran düzeni
@@ -310,19 +311,39 @@ tb.onclick=()=>{const k=Object.keys(names); setTheme(k[(k.indexOf(d.theme)+1)%k.
 grid.append(tb);
 setTheme(d.theme||'gece'); fit();
 
-// paylaşım
-const sb=document.createElement('button');
-sb.textContent='↗ Paylaş';
-sb.onclick=async()=>{
+// Paylaşım düğmesi
+const shareButton=document.createElement('button');
+shareButton.textContent='↗ Paylaş';
+shareButton.onclick=async()=>{
   const data={title:'Gişeden Gişeye',text:'Araba hız ve km sayacı',url:location.href};
   try{
     if(navigator.share) await navigator.share(data);
     else await navigator.clipboard.writeText(location.href);
   }catch(e){}
 };
-grid.append(sb);
+grid.append(shareButton);
 fit();
 
+// GPS anlık hız
+const spd=document.createElement('div'); spd.style.cssText='font-size:18px;font-weight:800';
+$('top').before(spd);
+const showSpd=()=>spd.textContent='Hız: '+(gpsOn()&&gpsV!=null?Math.round(gpsV)+' km/sa':'–')+' · Alınan km: '+(d.start&&gpsT?fmt(d.trip||0):'–');
+showSpd(); fit();
+// ortalama ve uyarılar (yalnızca GPS varken)
+let warned=0;
+setInterval(()=>{
+  showSpd();
+  const run=d.start&&!d.pause&&!d.mark&&gpsOn();
+  const ort=run&&secs()>30&&d.trip>0?Math.round(d.trip/secs()*3600):0;
+  if(ort) spd.textContent+=' · Ort: '+ort;
+  const hizli=run&&gpsV!=null&&gpsV>d.lim+1, ortUstu=ort>d.lim;
+  spd.style.color=hizli||ortUstu?'#ff4d4d':'';
+  if((hizli||ortUstu)&&Date.now()-warned>30000){
+    warned=Date.now(); navigator.vibrate?.([300,150,300]);
+    speak(ortUstu?'Ortalaman limiti aşıyor, yavaşla':'Hız sınırını aştın');
+  }
+},500);
+if(d.start) awake();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
