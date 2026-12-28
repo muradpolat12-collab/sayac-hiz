@@ -233,24 +233,22 @@ body[data-t=siyah] #app .grid #tema{background:#000;color:#ffd23f;border:2px sol
 #app #kad>div#khiz:not(.fazla){border-color:#e6e9ee;box-shadow:none}
 #app #lim button.on{border-color:#000;box-shadow:0 0 0 2px #000}
 
-#harita{position:relative;height:120px;margin:5px 0;border:3px solid #e6e9ee;border-radius:14px;overflow:hidden;background:#dfe6dc;color:#14181a}
-#harita iframe{width:100%;height:100%;border:0}
-#hbos{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800}
-#harita #hbuyut{position:absolute;right:6px;top:6px;padding:6px 10px;font-size:14px;background:#14181a;color:#fff}
+#harita{position:relative;height:140px;margin:5px 0;border:3px solid #e6e9ee;border-radius:14px;overflow:hidden;background:#dfe6dc;color:#14181a;display:flex;flex-direction:column;isolation:isolate}
+#hmap{flex:1;min-height:0}
+#hortu{position:absolute;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;font-weight:800;font-size:14px;padding:4px;text-shadow:0 0 4px #fff}
 #harita.buyuk{position:fixed;inset:0;z-index:26;height:auto;margin:0;border:0;border-radius:0}
-#harita.buyuk #hbuyut{top:auto;bottom:18px;left:16px;right:16px;padding:18px;font-size:20px}
-
-#harita{height:135px}
-#hek{display:none}
-#harita.buyuk{display:flex;flex-direction:column;background:#14181a}
-#harita.buyuk iframe,#harita.buyuk #hbos{flex:1;position:static;height:auto;background:#dfe6dc}
-#harita.buyuk [hidden]{display:none!important}
-#harita.buyuk #hek{display:flex;gap:8px;padding:10px}
-#hek>*{flex:1;padding:14px 4px;border-radius:12px;background:#1565c0;color:#fff;font-weight:800;text-align:center;text-decoration:none;font-size:16px}
-#harita.buyuk #hbuyut{position:static;margin:0 10px calc(env(safe-area-inset-bottom) + 12px)}
-#bilgi{position:fixed;inset:0;z-index:40;background:#0b0d10;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;font-size:19px}
-#bilgi button{padding:18px;font-size:22px;background:#f2b500;color:#14181a}
+#harita:not(.buyuk) .tam,#harita.buyuk #hortu{display:none!important}
+.tam{display:flex;gap:6px;padding:8px;background:#14181a;color:#fff;flex-wrap:wrap}
+#hust{padding-top:calc(env(safe-area-inset-top) + 8px)}
+#hedef{flex:1;min-width:0;padding:12px;font-size:17px;border:0;border-radius:10px;background:#fff;color:#14181a}
+#harita .tam button{padding:12px 14px;font-size:16px;font-weight:800;background:#1565c0;color:#fff}
+#hsonuc{width:100%;display:flex;flex-direction:column;gap:4px}
+#harita #hsonuc button{background:#2a313b;text-align:left;font-size:14px}
+#hdonus{width:100%;font-size:22px;font-weight:900;text-align:center}
+#hbilgi{width:100%;text-align:center;font-weight:700}
+#halt button{flex:1}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body>
 <div class="row" id="lim"></div>
@@ -269,6 +267,7 @@ body[data-t=siyah] #app .grid #tema{background:#000;color:#ffd23f;border:2px sol
 <p id="gps">GPS aranıyor…</p>
 <ul id="log"></ul>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let d={lim:120,km:0,log:[]}, note='', sure=0, lock, spoken=Date.now(), gpsT=0, gpsV=null;
@@ -606,40 +605,90 @@ $('mid').onclick=()=>{
   kart.hidden=false; clearTimeout(kapat); kapat=setTimeout(gizle,7000);
 };
 
-// Google harita kutusu
-const harita=document.createElement('div'); harita.id='harita';
-harita.innerHTML='<div id="hbos">Harita için GPS bekleniyor</div><iframe id="hcerceve" title="Konumum" referrerpolicy="no-referrer-when-downgrade" hidden></iframe><button id="hbuyut">⤢ Büyüt</button>';
-kad.after(harita);
-let hyer=null, hzaman=0;
-const hguncelle=()=>{
-  const yer=gpsT&&last?last:weak;
-  if(!yer||document.hidden) return;
-  if(hyer&&(Date.now()-hzaman<15000||metres(hyer,yer)<150)) return;
-  hyer={lat:yer.lat,lon:yer.lon}; hzaman=Date.now();
-  $('hcerceve').src='https://maps.google.com/maps?q='+hyer.lat+','+hyer.lon+'&z=15&hl=tr&output=embed';
-  $('hcerceve').hidden=false; $('hbos').hidden=true;
+// yol tarifi haritası (OpenStreetMap)
+const hr=document.createElement('div'); hr.id='harita';
+hr.innerHTML='<div class="tam" id="hust"><input id="hedef" placeholder="Nereye gidiyorsun?" enterkeyhint="search"><button id="hara">Ara</button><div id="hsonuc"></div><div id="hdonus"></div></div><div id="hmap"></div><div id="hortu">Yol tarifi için dokun</div><div class="tam" id="halt"><div id="hbilgi"></div><button id="hizle">◎ Beni izle</button><button id="hiptal">Rotayı bitir</button><button id="hkapat">✕ Küçült</button></div>';
+kad.after(hr);
+let map,ben,cizgi,rota=null,izle=true,sapma=0,sonRota=0,soylenen='';
+const yer=()=>(gpsT&&last)||weak;
+const bilgi=t=>$('hbilgi').textContent=t;
+if(window.L){
+  map=L.map('hmap',{zoomControl:false}).setView([39,35],5);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  map.on('dragstart',()=>izle=false);
+} else $('hortu').textContent='Harita yüklenemedi, interneti kontrol et';
+const boyut=b=>{hr.classList.toggle('buyuk',b); if(b) document.body.append(hr); else kad.after(hr); fit(); izle=true; setTimeout(()=>{map&&map.invalidateSize();adimla()},100)};
+$('hortu').onclick=()=>boyut(true); $('hkapat').onclick=()=>boyut(false);
+$('hizle').onclick=()=>{izle=true;adimla()};
+const getir=async u=>{const c=await fetch(u); if(!c.ok) throw 0; return c.json()};
+$('hara').onclick=async()=>{
+  const q=$('hedef').value.trim(); if(!q) return; $('hedef').blur(); $('hsonuc').textContent='Aranıyor…';
+  try{
+    const l=await getir('https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=tr&accept-language=tr&q='+encodeURIComponent(q));
+    $('hsonuc').textContent=l.length?'':'Bulunamadı';
+    l.forEach(x=>button('hsonuc',x.display_name.split(',').slice(0,3).join(','),()=>{d.hedef={lat:+x.lat,lon:+x.lon};save();$('hsonuc').textContent='';izle=true;cizRota()}));
+  }catch(e){$('hsonuc').textContent='Arama yapılamadı, internet kontrol et'}
 };
-$('hbuyut').onclick=()=>{const b=harita.classList.toggle('buyuk'); $('hbuyut').textContent=b?'✕ Haritayı küçült':'⤢ Büyüt'; if(b) document.body.append(harita); else kad.after(harita); hyer=null; hzaman=0; hguncelle(); fit()};
-setInterval(hguncelle,1000); fit();
-
-// harita: yenile, Google Haritalar'da aç, internet durumu
-const hek=document.createElement('div'); hek.id='hek';
-hek.innerHTML='<button id="hyenile">↻ Konumu yenile</button><a id="hac" target="_blank" rel="noopener">Google Haritalar’da aç</a>';
-harita.append(hek);
-$('hyenile').onclick=()=>{hyer=null;hzaman=0;hguncelle()};
-setInterval(()=>{
-  if(last) $('hac').href='https://www.google.com/maps/search/?api=1&query='+last.lat+','+last.lon;
-  if(!hyer) $('hbos').textContent=!navigator.onLine?'İnternet yok, harita açılamıyor':$('gps').textContent+' (denemek için dokun)';
-},1000);
+$('hedef').onkeydown=e=>{if(e.key==='Enter')$('hara').click()};
+// noktanın rotaya uzaklığı ve rota üzerindeki yeri (metre)
+const konumla=p=>{
+  let en={u:1e12,yol:0}; const k=111320*Math.cos(p.lat*Math.PI/180);
+  for(let i=1;i<rota.pt.length;i++){
+    const a=rota.pt[i-1],b=rota.pt[i];
+    const ax=(a.lon-p.lon)*k,ay=(a.lat-p.lat)*110540,bx=(b.lon-p.lon)*k,by=(b.lat-p.lat)*110540,dx=bx-ax,dy=by-ay;
+    const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1))), u=Math.hypot(ax+t*dx,ay+t*dy);
+    if(u<en.u) en={u,yol:rota.top[i-1]+t*(rota.top[i]-rota.top[i-1])};
+  }
+  return en;
+};
+const tarif=s=>{
+  const m=s.maneuver, y=m.modifier||'', sag=y.includes('right');
+  if(m.type==='arrive') return 'hedefe ulaşacaksın';
+  if(m.type==='roundabout'||m.type==='rotary') return 'dönel kavşakta '+(m.exit||1)+'. çıkış';
+  if(m.type==='off ramp') return (sag?'sağdaki':'soldaki')+' çıkışa gir';
+  if(y==='uturn') return 'U dönüşü yap';
+  if(!y||y==='straight') return null;
+  if(y.startsWith('slight')||m.type==='fork'||m.type==='merge') return (sag?'sağdan':'soldan')+' devam et';
+  return (sag?'sağa':'sola')+' dön';
+};
+async function cizRota(){
+  const p=yer(); if(!d.hedef) return;
+  if(!p){bilgi('Konum bekleniyor…');return}
+  sonRota=Date.now(); bilgi('Rota hesaplanıyor…');
+  try{
+    const c=await getir('https://router.project-osrm.org/route/v1/driving/'+p.lon+','+p.lat+';'+d.hedef.lon+','+d.hedef.lat+'?overview=full&geometries=geojson&steps=true');
+    const y=c.routes[0], pt=y.geometry.coordinates.map(([lon,lat])=>({lat,lon})), top=[0];
+    for(let i=1;i<pt.length;i++) top.push(top[i-1]+metres(pt[i-1],pt[i]));
+    rota={pt,top,sure:y.duration};
+    rota.adim=y.legs[0].steps.slice(1).map(a=>({yazi:tarif(a),yol:konumla({lat:a.maneuver.location[1],lon:a.maneuver.location[0]}).yol})).filter(a=>a.yazi);
+    if(map){cizgi&&cizgi.remove(); cizgi=L.polyline(pt.map(n=>[n.lat,n.lon]),{color:'#1565c0',weight:7}).addTo(map)}
+    adimla();
+  }catch(e){bilgi('Rota alınamadı, biraz sonra tekrar dene')}
+}
+function adimla(){
+  const p=yer(); if(!p||!map) return;
+  const ll=[p.lat,p.lon];
+  if(!ben) ben=L.circleMarker(ll,{radius:10,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(map); else ben.setLatLng(ll);
+  if(izle) map.setView(ll,hr.classList.contains('buyuk')?16:15,{animate:false});
+  if(!rota) return;
+  const k=konumla(p), kalan=rota.top.at(-1)-k.yol;
+  sapma=k.u>100?sapma+1:0;
+  if(sapma>4&&Date.now()-sonRota>20000){sapma=0;speak('Rota yeniden hesaplanıyor');cizRota();return}
+  const a=rota.adim.find(a=>a.yol>k.yol+10), uzak=a?a.yol-k.yol:kalan;
+  const mt=uzak>950?fmt(uzak/1000)+' km':Math.max(10,Math.round(uzak/10)*10)+' metre';
+  $('hdonus').textContent=a?mt+' sonra '+a.yazi:'';
+  bilgi('Kalan '+fmt(kalan/1000)+' km · yaklaşık '+Math.round(rota.sure*kalan/rota.top.at(-1)/60)+' dk');
+  if(a){const e=uzak<60?1:uzak<350?2:uzak<1000?3:0, an=a.yol+':'+e; if(e&&an!==soylenen){soylenen=an;speak((e===1?'Şimdi ':mt+' sonra ')+a.yazi)}}
+}
+$('hiptal').onclick=()=>{delete d.hedef;save();rota=null;cizgi&&cizgi.remove();$('hdonus').textContent='';bilgi('')};
+setInterval(()=>{if(d.hedef&&!rota&&yer()&&Date.now()-sonRota>15000)cizRota(); adimla()},1000);
 // ilk açılış bilgisi
 if(!d.tamam){
-  const bilgi=document.createElement('div'); bilgi.id='bilgi';
-  bilgi.innerHTML='<h2>Önemli</h2><p>Bu uygulama yardımcıdır, resmi hız ölçümü değildir. GPS ve tahmini km yanılabilir. Tabelaları ve araç göstergesini esas alın.</p><p>Araç sürerken telefonla uğraşmayın. Harita açıkken konumunuz Google’a gönderilir.</p><button>Anladım</button>';
-  document.body.append(bilgi);
-  bilgi.querySelector('button').onclick=()=>{d.tamam=1;save();bilgi.remove()};
+  const u=document.createElement('div'); u.style.cssText='position:fixed;inset:0;z-index:40;background:#0b0d10;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;font-size:19px';
+  u.innerHTML='<h2>Önemli</h2><p>Bu uygulama yardımcıdır, resmi hız ölçümü değildir. Tabelaları ve araç göstergesini esas alın.</p><p>Araç sürerken telefonla uğraşmayın. Harita ve arama için konumunuz ve yazdığınız yer OpenStreetMap servislerine gönderilir.</p><button style="padding:18px;font-size:22px">Anladım</button>';
+  document.body.append(u); u.querySelector('button').onclick=()=>{d.tamam=1;save();u.remove()};
 }
-$('hbos').style.cssText+=';padding:8px 70px 8px 8px;text-align:center;font-size:14px';
-$('hbos').onclick=()=>{$('gps').textContent='GPS aranıyor…'; startGps()};
+fit();
 
 const shareButton=document.createElement('button');
 shareButton.textContent='↗ Paylaş';
