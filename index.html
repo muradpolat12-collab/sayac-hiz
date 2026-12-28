@@ -247,6 +247,13 @@ body[data-t=siyah] #app .grid #tema{background:#000;color:#ffd23f;border:2px sol
 #hdonus{width:100%;font-size:22px;font-weight:900;text-align:center}
 #hbilgi{width:100%;text-align:center;font-weight:700}
 #halt button{flex:1}
+
+#harita #hsonuc{max-height:38vh;overflow:auto}
+#harita.gece .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.85)}
+#app #kad em{font-size:16px!important;font-weight:800;color:#fff;line-height:1.15;margin-top:2px}
+#app #kad.gunduz>div:not(.fazla) em{color:#14181a}
+#app #kad.siyah>div:not(.fazla) em{color:#ffd23f}
+#app #kad b{line-height:.95}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
@@ -651,13 +658,14 @@ const tarif=s=>{
   if(y.startsWith('slight')||m.type==='fork'||m.type==='merge') return (sag?'sağdan':'soldan')+' devam et';
   return (sag?'sağa':'sola')+' dön';
 };
-async function cizRota(){
+async function cizRota(secim=0,hazir){
   const p=yer(); if(!d.hedef) return;
   if(!p){bilgi('Konum bekleniyor…');return}
   sonRota=Date.now(); bilgi('Rota hesaplanıyor…');
   try{
-    const c=await getir('https://router.project-osrm.org/route/v1/driving/'+p.lon+','+p.lat+';'+d.hedef.lon+','+d.hedef.lat+'?overview=full&geometries=geojson&steps=true');
-    const y=c.routes[0], pt=y.geometry.coordinates.map(([lon,lat])=>({lat,lon})), top=[0];
+    const c=hazir||await getir('https://router.project-osrm.org/route/v1/driving/'+p.lon+','+p.lat+';'+d.hedef.lon+','+d.hedef.lat+'?overview=full&geometries=geojson&steps=true&alternatives=true');
+    tumu=c;
+    const y=c.routes[secim]||c.routes[0], pt=y.geometry.coordinates.map(([lon,lat])=>({lat,lon})), top=[0];
     for(let i=1;i<pt.length;i++) top.push(top[i-1]+metres(pt[i-1],pt[i]));
     rota={pt,top,sure:y.duration};
     rota.adim=y.legs[0].steps.slice(1).map(a=>({yazi:tarif(a),yol:konumla({lat:a.maneuver.location[1],lon:a.maneuver.location[0]}).yol})).filter(a=>a.yazi);
@@ -677,29 +685,91 @@ function adimla(){
   const a=rota.adim.find(a=>a.yol>k.yol+10), uzak=a?a.yol-k.yol:kalan;
   const mt=uzak>950?fmt(uzak/1000)+' km':Math.max(10,Math.round(uzak/10)*10)+' metre';
   $('hdonus').textContent=a?mt+' sonra '+a.yazi:'';
-  bilgi('Kalan '+fmt(kalan/1000)+' km · yaklaşık '+Math.round(rota.sure*kalan/rota.top.at(-1)/60)+' dk');
+  bilgi('Kalan '+fmt(kalan/1000)+' km · yaklaşık '+Math.round(rota.sure*kalan/rota.top.at(-1)/60)+' dk · varış '+new Date(Date.now()+rota.sure*kalan/rota.top.at(-1)*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
   if(a){const e=uzak<60?1:uzak<350?2:uzak<1000?3:0, an=a.yol+':'+e; if(e&&an!==soylenen){soylenen=an;speak((e===1?'Şimdi ':mt+' sonra ')+a.yazi)}}
 }
 $('hiptal').onclick=()=>{delete d.hedef;save();rota=null;cizgi&&cizgi.remove();$('hdonus').textContent='';bilgi('')};
 setInterval(()=>{if(d.hedef&&!rota&&yer()&&Date.now()-sonRota>15000)cizRota(); adimla()},1000);
-// ilk açılış bilgisi
-if(!d.tamam){
-  const u=document.createElement('div'); u.style.cssText='position:fixed;inset:0;z-index:40;background:#0b0d10;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;font-size:19px';
-  u.innerHTML='<h2>Önemli</h2><p>Bu uygulama yardımcıdır, resmi hız ölçümü değildir. Tabelaları ve araç göstergesini esas alın.</p><p>Araç sürerken telefonla uğraşmayın. Harita ve arama için konumunuz ve yazdığınız yer OpenStreetMap servislerine gönderilir.</p><button style="padding:18px;font-size:22px">Anladım</button>';
-  document.body.append(u); u.querySelector('button').onclick=()=>{d.tamam=1;save();u.remove()};
-}
-fit();
-
-const shareButton=document.createElement('button');
-shareButton.textContent='↗ Paylaş';
-shareButton.onclick=async()=>{
-  const data={title:'Gişeden Gişeye',text:'Araba hız ve km sayacı',url:location.href};
-  try{
-    if(navigator.share) await navigator.share(data);
-    else await navigator.clipboard.writeText(location.href);
-  }catch(e){}
+// haritaya dokunarak hedef, önizleme + Başla, yedek arama
+let igne=null;
+const basla=document.createElement('button'); basla.textContent='▶ Yolculuğa başla'; basla.hidden=true;
+basla.style.cssText='width:100%;background:#0f7541;font-size:20px';
+$('halt').prepend(basla);
+let tumu=null;
+const ekle=(yazi,fn)=>button('hsonuc',yazi,fn);
+const secenekler=()=>{
+  $('hsonuc').textContent=''; const yollar=tumu?tumu.routes:[];
+  if(yollar.length>1) yollar.forEach((y,i)=>ekle('Rota '+(i+1)+': '+fmt(y.distance/1000)+' km · '+Math.round(y.duration/60)+' dk',async()=>{await cizRota(i,tumu);map.fitBounds(cizgi.getBounds(),{padding:[30,30]})}));
+  ekle('🏠 Bu hedefi Ev yap',()=>{d.ev=d.hedef;save();$('hsonuc').textContent='Ev kaydedildi'});
+  ekle('💼 Bu hedefi İş yap',()=>{d.isyeri=d.hedef;save();$('hsonuc').textContent='İş kaydedildi'});
 };
-grid.append(shareButton);
+const sec=async(lat,lon,ad)=>{
+  if(ad){d.son=[{ad,lat,lon},...(d.son||[]).filter(x=>x.ad!==ad)].slice(0,4)}
+  tumu=null;
+  d.hedef={lat,lon}; save(); $('hsonuc').textContent=''; izle=false; rota=null;
+  if(map){ igne&&igne.remove(); igne=L.circleMarker([lat,lon],{radius:11,color:'#fff',weight:3,fillColor:'#d7141a',fillOpacity:1}).addTo(map) }
+  await cizRota();
+  if(rota&&cizgi){map.fitBounds(cizgi.getBounds(),{padding:[30,30]}); basla.hidden=false; secenekler()}
+};
+basla.onclick=()=>{basla.hidden=true; $('hsonuc').textContent=''; izle=true; map.setZoom(17); speak('Yolculuk başladı'); adimla()};
+map&&map.on('click',e=>{
+  if(!hr.classList.contains('buyuk')) return;
+  izle=false; const {lat,lng}=e.latlng;
+  igne&&igne.remove(); igne=L.circleMarker([lat,lng],{radius:11,color:'#fff',weight:3,fillColor:'#d7141a',fillOpacity:1}).addTo(map);
+  $('hsonuc').textContent=''; button('hsonuc','📍 İşaretlediğim yere git',()=>sec(lat,lng));
+});
+$('hara').onclick=async()=>{
+  const q=$('hedef').value.trim(); if(!q) return; $('hedef').blur(); $('hsonuc').textContent='Aranıyor…';
+  const p=yer(); let l=[];
+  try{ l=(await getir('https://nominatim.openstreetmap.org/search?format=json&limit=4&countrycodes=tr&accept-language=tr&q='+encodeURIComponent(q))).map(x=>({ad:x.display_name.split(',').slice(0,3).join(','),lat:+x.lat,lon:+x.lon})) }catch(e){}
+  if(!l.length) try{
+    const j=await getir('https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(q)+(p?'&lat='+p.lat+'&lon='+p.lon:''));
+    l=j.features.map(f=>{const o=f.properties;return{ad:[o.name||o.street,o.district,o.city,o.state].filter(Boolean).join(', '),lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}});
+  }catch(e){}
+  $('hsonuc').textContent=l.length?'':'Bulunamadı. Haritada yere dokunarak işaretle.';
+  l.forEach(x=>button('hsonuc',x.ad,()=>sec(x.lat,x.lon,x.ad)));
+};
+$('hiptal').addEventListener('click',()=>{igne&&igne.remove();basla.hidden=true;izle=true});
+$('hedef').placeholder='Yaz ya da haritaya dokun';
+// menü: ev, iş, son yerler, benzinlik, gece haritası, bilgilendirme
+const mb=document.createElement('button'); mb.id='hmenu'; mb.textContent='☰'; $('hara').after(mb);
+const git=(x,ad)=>x?sec(x.lat,x.lon,ad):$('hsonuc').textContent='Önce bir yer seç, sonra “'+(ad||'')+' yap” de';
+const gece=()=>hr.classList.toggle('gece',!!d.gece);
+const yakin=async()=>{
+  const p=yer(); if(!p){$('hsonuc').textContent='Konum bekleniyor';return}
+  $('hsonuc').textContent='Aranıyor…';
+  const c='(around:15000,'+p.lat+','+p.lon+');';
+  try{
+    const j=await getir('https://overpass-api.de/api/interpreter?data='+encodeURIComponent('[out:json][timeout:20];(nwr[amenity=fuel]'+c+'nwr[highway~"^(services|rest_area)$"]'+c+');out center 80;'));
+    const l=j.elements.map(e=>{const k=e.center||e,t=e.tags||{};return{ad:(t.amenity==='fuel'?'⛽ ':'🅿️ ')+(t.name||t.brand||(t.amenity==='fuel'?'Benzinlik':'Dinlenme yeri')),lat:k.lat,lon:k.lon,m:metres(p,k)}}).sort((a,b)=>a.m-b.m).slice(0,6);
+    $('hsonuc').textContent=l.length?'Uzaklıklar kuş uçuşu':'15 km içinde bulunamadı';
+    l.forEach(x=>ekle(x.ad+' · '+fmt(x.m/1000)+' km',()=>sec(x.lat,x.lon,x.ad)));
+  }catch(e){$('hsonuc').textContent='Yakındaki yerler alınamadı, tekrar dene'}
+};
+mb.onclick=()=>{
+  if($('hsonuc').dataset.menu&&$('hsonuc').textContent){$('hsonuc').textContent='';delete $('hsonuc').dataset.menu;return}
+  $('hsonuc').textContent=''; $('hsonuc').dataset.menu=1;
+  ekle('🏠 Eve git',()=>git(d.ev,'Ev'));
+  ekle('💼 İşe git',()=>git(d.isyeri,'İş'));
+  ekle('⛽ Yakındaki benzinlik ve dinlenme',yakin);
+  (d.son||[]).forEach(x=>ekle('🕘 '+x.ad,()=>sec(x.lat,x.lon,x.ad)));
+  ekle(d.gece?'☀️ Gündüz haritası':'🌙 Gece haritası',()=>{d.gece=!d.gece;save();gece();$('hsonuc').textContent=''});
+  ekle('ℹ️ Yasal bilgilendirme',()=>yasal());
+};
+gece();
+function yasal(){
+  const u=document.createElement('div'); u.style.cssText='position:fixed;inset:0;z-index:40;background:#0b0d10;color:#fff;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:14px;padding:24px;font-size:17px';
+  u.innerHTML='<h2>Yasal bilgilendirme</h2><p>Bu uygulama yalnızca yardımcı bir araçtır; resmi hız ölçüm cihazı değildir. Cezalardan korunmayı garanti etmez.</p><p>Hız sınırları, trafik tabelaları ve aracın göstergesi esas alınır. Sorumluluk sürücüye aittir.</p><p>Seyir halinde telefonla uğraşmayın; ayarları araç dururken ya da yolcu yapsın.</p><p>Harita, arama, rota ve yakındaki yerler için konumunuz ve aramalarınız OpenStreetMap tabanlı üçüncü taraf servislere gönderilir. Kayıtlarınız bu telefonda saklanır.</p><button style="padding:18px;font-size:22px">Anladım</button>';
+  document.body.append(u); u.querySelector('button').onclick=()=>{d.yasal=1;save();u.remove()};
+}
+if(!d.yasal) yasal();
+fit();
+</script>
+<script>
+// Paylaş butonu nereden eklenirse eklensin kaldır
+const paylasSil=()=>document.querySelectorAll('button,a').forEach(b=>{if(/payla[sş]/i.test(b.textContent)) b.remove()});
+new MutationObserver(paylasSil).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('load',paylasSil);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>

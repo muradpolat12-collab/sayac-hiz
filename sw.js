@@ -1,4 +1,4 @@
-const CACHE = 'gise-sayac-v1';
+const CACHE = 'gise-sayac-v62';
 const ASSETS = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
