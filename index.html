@@ -118,6 +118,138 @@ body[data-t=gunduz] #big{text-shadow:none}
 #res{min-height:22px}
 #gps{opacity:.75;margin-top:3px}
 #app .grid{grid-template-columns:repeat(4,1fr);width:min(100%,46vh)}
+#mic{display:none!important}
+
+/* km bölümleri */
+#app .grid{width:100%}
+#app .grid button{aspect-ratio:1.9}
+#app #sbox,#app #cbox{border:3px solid #ffd23f!important;border-radius:16px!important;padding:6px!important;margin-top:6px!important;background:#ffd23f14}
+#app #cbox{border-color:#3d9bff!important;background:#3d9bff1a}
+#app label{font-weight:800;font-size:17px;white-space:nowrap}
+#app #km,#app #cur{font-size:28px!important;font-weight:800;padding:2px!important}
+#app #adj,#app #curadj{grid-template-columns:repeat(4,1fr)!important;gap:6px!important;margin:6px 0 0!important}
+#app #adj button,#app #curadj button{font-size:21px;font-weight:800;padding:9px 0;color:#fff;border:0;border-radius:12px}
+#app #adj button.minus,#app #curadj button.minus{background:linear-gradient(#d9454b,#a81f26);box-shadow:0 4px 0 #5c0d11}
+#app #adj button.plus,#app #curadj button.plus{background:linear-gradient(#22a862,#0f7541);box-shadow:0 4px 0 #063d21}
+#app #res{margin-top:6px}
+#app #kmrow,#app #cbox>div:first-child{flex-direction:column;gap:2px!important}
+#app #km,#app #cur{width:100%;background:#0a0c0e!important;color:#ffd23f!important;border:0!important;border-radius:10px!important;font-size:34px!important;letter-spacing:6px;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #ffd23f88;box-shadow:inset 0 6px 10px #000,inset 0 -6px 10px #ffffff14}
+#app label{font-size:14px}
+
+/* ana butonlar */
+#app .grid{grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+#app .grid button{aspect-ratio:auto;height:64px;font-size:16px!important;font-weight:800;line-height:1.15;border:2px solid #ffffff55!important;color:#fff;text-shadow:0 1px 2px #0008}
+#app .grid #go{grid-column:span 2;font-size:21px!important;background:linear-gradient(#ffe070,#ffc21a);color:#14181a;text-shadow:none}
+#app .grid #end{background:linear-gradient(#e5383f,#b30f15)}
+#app .grid #pause{background:linear-gradient(#2f7dd1,#1d5a9e)}
+#app .grid #mid{background:linear-gradient(#8b5cf6,#5b2fc4);box-shadow:0 4px 0 #32187a}
+#app .grid #say{background:linear-gradient(#14a3a8,#0b6e73);box-shadow:0 4px 0 #053d40}
+#app .grid #reset{background:linear-gradient(#ea7a1e,#b85408);box-shadow:0 4px 0 #6b2f03}
+#app .grid #tema{background:linear-gradient(#d6458f,#9d2463);box-shadow:0 4px 0 #5a0f36}
+#app #adj button,#app #curadj button{padding:7px 0}
+
+/* canlı ama göz almayan tonlar */
+#app .grid button{border:1px solid #ffffff26!important;text-shadow:0 1px 2px #0009}
+#app .grid #go{background:#f2b500;color:#14181a;text-shadow:none;box-shadow:0 4px 0 #8a6700!important}
+#app .grid #end{background:#c4161c;box-shadow:0 4px 0 #6b0a0e!important}
+#app .grid #pause{background:#1565c0;box-shadow:0 4px 0 #0a3668!important}
+#app .grid #mid{background:#6a2fc9;box-shadow:0 4px 0 #371570}
+#app .grid #say{background:#00796b;box-shadow:0 4px 0 #003f37}
+#app .grid #reset{background:#c75b00;box-shadow:0 4px 0 #6d3200}
+#app .grid #tema{background:#b0176a;box-shadow:0 4px 0 #5f0b39}
+
+/* tema butonu seçili temanın renginde */
+#app .grid #tema{background:#2a313b;color:#fff;box-shadow:0 4px 0 #0b0d10}
+body[data-t=gunduz] #app .grid #tema{background:#f3e9d2;color:#14181a;text-shadow:none;box-shadow:0 4px 0 #b3a27a}
+body[data-t=mavi] #app .grid #tema{background:#1b6fd0;box-shadow:0 4px 0 #06284f}
+body[data-t=mor] #app .grid #tema{background:#7d3cc4;box-shadow:0 4px 0 #260d40}
+body[data-t=siyah] #app .grid #tema{background:#000;color:#ffd23f;border:2px solid #ffd23f!important}
+
+#kad{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:5px 0 3px}
+#kad>div{background:#0a0c0e;color:#fff;border:2px solid #2bb3a3;border-radius:14px;padding:3px 10px 4px}
+#kad #kkm{border-color:#c98a2b}
+#kad span{display:block;font-size:11px;font-weight:800;letter-spacing:2px;color:#9aa6b2}
+#kad b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums;color:#4fe0cd}
+#kad #kkm b{color:#f0b354}
+#kad i{display:block;height:5px;background:#ffffff1f;border-radius:3px;overflow:hidden}
+#kad u{display:block;height:100%;background:#2bb3a3}
+#kad #kkm u{background:#c98a2b}
+#kad em{display:block;font-style:normal;font-size:11px;color:#9aa6b2}
+#kad>div.fazla{border-color:#ff4d4d;background:#3a0b0d}
+#kad>div.fazla b{color:#ff6b6b}
+#kad>div.fazla u{background:#ff4d4d}
+
+#kad{cursor:pointer}
+#kad.gunduz>div:not(.fazla){background:#f3e9d2}
+#kad.gunduz>div:not(.fazla) b,#kad.gunduz>div:not(.fazla) span,#kad.gunduz>div:not(.fazla) em{color:#14181a}
+#kad.gunduz>div:not(.fazla) i{background:#0000001f}
+#kad.mavi>div:not(.fazla){background:#0d4f9e;border-color:#fff}
+#kad.mor>div:not(.fazla){background:#4b1d7a;border-color:#c79bff}
+#kad.siyah>div:not(.fazla){background:#000;border-color:#ffd23f}
+#kad.mavi>div:not(.fazla) :is(b,span,em),#kad.mor>div:not(.fazla) :is(b,span,em){color:#fff}
+#kad.siyah>div:not(.fazla) :is(b,span,em){color:#ffd23f}
+#kad.mavi>div:not(.fazla) u,#kad.mor>div:not(.fazla) u{background:#fff}
+#kad.siyah>div:not(.fazla) u{background:#ffd23f}
+
+#app .sade{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+#app .sade button{height:54px;border:0;font-size:34px;font-weight:800;line-height:1;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#app .sade button.minus{background:linear-gradient(#d9454b,#a81f26);box-shadow:0 4px 0 #5c0d11}
+#app .sade button.plus{background:linear-gradient(#22a862,#0f7541);box-shadow:0 4px 0 #063d21}
+#app .sade button.adim{font-size:18px;background:linear-gradient(#3a424e,#2a313b);box-shadow:0 4px 0 #0b0d10}
+
+#kart{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:#0b0d10f5;color:#fff;cursor:pointer}
+#ktab{width:min(74vw,44vh);aspect-ratio:1;border-radius:50%;background:#fff;color:#14181a;border:24px solid #00a65a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;box-shadow:0 0 0 6px #fff,0 20px 50px #000a}
+#ktab b{font-size:min(30vw,17vh);line-height:1;font-variant-numeric:tabular-nums}
+#kmsg{font-size:24px;font-weight:800;text-align:center}
+#kart small{opacity:.7;font-size:15px}
+#kart.sari #ktab{border-color:#f2b500}
+#kart.kirmizi #ktab{border-color:#d7141a}
+#kart.bilgi #ktab{border-color:#6b7685}
+
+/* büyük ve canlı hız göstergeleri */
+#app #lim button{max-width:44px;opacity:1;font-size:18px;font-weight:800;border:4px solid #e8161d;filter:brightness(.82)}
+#app #lim button.on{filter:none;background:#ffd23f;box-shadow:0 0 0 3px #fff}
+#kad{margin:6px 0 4px}
+#kad>div{border-width:3px;padding:4px 8px}
+#kad>div#khiz{border-color:#19e3cc;box-shadow:0 0 12px #19e3cc66}
+#kad>div#kkm{border-color:#ffac2b;box-shadow:0 0 12px #ffac2b66}
+#app #kad span{font-size:14px;color:#fff}
+#app #kad b{font-size:48px;font-weight:900;line-height:1.05}
+#kad #khiz b{color:#2ff5dc}
+#kad #kkm b{color:#ffc247}
+#kad i{height:8px}
+#kad em{font-size:12px!important}
+#kad.gunduz>div:not(.fazla) :is(b,span,em){color:#14181a}
+#kad.mavi>div:not(.fazla) :is(b,span,em),#kad.mor>div:not(.fazla) :is(b,span,em){color:#fff}
+#kad.siyah>div:not(.fazla) :is(b,span,em){color:#ffd23f}
+#app #kad.gunduz>div:not(.fazla) :is(b,span){color:#14181a}
+#app #kad.siyah>div:not(.fazla) span{color:#ffd23f}
+#kad>div.fazla b{color:#ff6b6b!important}
+#top{display:none}
+#app #lim button{filter:none;opacity:1;background:#fff;color:#14181a}
+#app #lim button.on{background:#ffd23f;box-shadow:0 0 0 3px #fff}
+#app #lim button.on{background:#fff!important;box-shadow:0 0 0 3px #19e3cc,0 0 10px #19e3cc;transform:scale(1.15)}
+#app #lim button.on{box-shadow:0 0 0 3px #fff}
+#app #kad>div#khiz:not(.fazla){border-color:#e6e9ee;box-shadow:none}
+#app #lim button.on{border-color:#000;box-shadow:0 0 0 2px #000}
+
+#harita{position:relative;height:120px;margin:5px 0;border:3px solid #e6e9ee;border-radius:14px;overflow:hidden;background:#dfe6dc;color:#14181a}
+#harita iframe{width:100%;height:100%;border:0}
+#hbos{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800}
+#harita #hbuyut{position:absolute;right:6px;top:6px;padding:6px 10px;font-size:14px;background:#14181a;color:#fff}
+#harita.buyuk{position:fixed;inset:0;z-index:26;height:auto;margin:0;border:0;border-radius:0}
+#harita.buyuk #hbuyut{top:auto;bottom:18px;left:16px;right:16px;padding:18px;font-size:20px}
+
+#harita{height:135px}
+#hek{display:none}
+#harita.buyuk{display:flex;flex-direction:column;background:#14181a}
+#harita.buyuk iframe,#harita.buyuk #hbos{flex:1;position:static;height:auto;background:#dfe6dc}
+#harita.buyuk [hidden]{display:none!important}
+#harita.buyuk #hek{display:flex;gap:8px;padding:10px}
+#hek>*{flex:1;padding:14px 4px;border-radius:12px;background:#1565c0;color:#fff;font-weight:800;text-align:center;text-decoration:none;font-size:16px}
+#harita.buyuk #hbuyut{position:static;margin:0 10px calc(env(safe-area-inset-bottom) + 12px)}
+#bilgi{position:fixed;inset:0;z-index:40;background:#0b0d10;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;font-size:19px}
+#bilgi button{padding:18px;font-size:22px;background:#f2b500;color:#14181a}
 </style>
 </head>
 <body>
@@ -196,6 +328,7 @@ $('go').onclick=()=>{
     d.pause=0;
     if(!d.bad&&d.km>d.km0&&record()) d.est=false;
     else if(d.bad){d.est=false; note='Yeni bölüm, yazdığın km’den başladı'}
+    else if(Date.now()-gpsT<120000){d.est=false; note='Yeni bölüm başladı'}
     else {d.km=maxKm(); d.est=true; note='Yeni bölüm. Başlangıç km’si tahmini'; showKm()}
     d.bad=false; d.km0=d.km; d.trip=0; d.start=spoken=Date.now();
   } else if(record()){
@@ -203,7 +336,7 @@ $('go').onclick=()=>{
   }
   save(); draw();
 };
-$('end').onclick=()=>{const v=d.km>d.km0?Math.round(d.km*10)/10:maxKm(); if(!record())note='Ölçüm bitti'; stop(); d.km=d.cur=v; showKm();save();draw()};
+$('end').onclick=()=>{const v=d.km>d.km0||Date.now()-gpsT<120000?Math.round(d.km*10)/10:maxKm(); if(!record())note='Ölçüm bitti'; stop(); d.km=d.cur=v; showKm();save();draw()};
 $('pause').onclick=()=>{
   if(d.pause){d.start+=Date.now()-d.pause;d.pause=0;awake()} else d.pause=Date.now();
   save(); draw();
@@ -221,7 +354,7 @@ $('reset').onclick=()=>{
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('mic').onclick=()=>{
-  const fail=()=>{note='Ses çalışmadı, butonları kullan';draw()};
+  const fail=()=>{note='';draw()};
   if(!SR) return fail();
   const rec=new SR(); rec.lang='tr-TR';
   rec.onresult=e=>{
@@ -258,11 +391,11 @@ setInterval(()=>{draw();if(d.start&&!d.mark&&!d.pause&&Date.now()-spoken>300000)
 showKm(); draw();
 
 // GPS: son nokta saklanır, sayfa yenilense de yol kaybolmaz
-let last=d.start&&d.pos&&Date.now()-d.pos.t<1800000?d.pos:null, watch=null, badFix=0;
+let last=d.start&&d.pos&&Date.now()-d.pos.t<1800000?d.pos:null, watch=null, badFix=0, weak=null;
 const metres=(a,b)=>{const q=Math.PI/180;return 6371000*Math.hypot((b.lon-a.lon)*q*Math.cos((a.lat+b.lat)*q/2),(b.lat-a.lat)*q)};
 function onFix(p){
   const c=p.coords, cur={lat:c.latitude,lon:c.longitude,t:Date.now(),v:c.speed,acc:c.accuracy};
-  if(c.accuracy>50){$('gps').textContent='GPS zayıf (±'+Math.round(c.accuracy)+' m), yol sayılamıyor olabilir';return}
+  if(c.accuracy>50){weak={lat:c.latitude,lon:c.longitude};$('gps').textContent='GPS zayıf (±'+Math.round(c.accuracy)+' m), yol sayılamıyor olabilir';return}
   const dt=last?(cur.t-last.t)/1000:0, line=last?metres(last,cur):0;
   if(last&&line/Math.max(dt,1)>75&&++badFix<3) return; // imkânsız sıçrama
   badFix=0;
@@ -317,7 +450,7 @@ const mark=()=>{d.curT=Date.now();d.curK=d.km0;d.curS=secs();$('res').textConten
 const follow=()=>{
   if(!d.start){if(document.activeElement!==$('cur')){d.cur=d.km; $('cur').value=d.cur?fmt(d.cur):''} return}
   if((edited()&&!gpsOn())||document.activeElement===$('cur')) return;
-  d.cur=d.start&&!(gpsT>d.start)?maxKm():d.km; $('cur').value=d.cur?fmt(d.cur):'';
+  d.cur=d.start&&!(Date.now()-gpsT<120000)?maxKm():d.km; $('cur').value=d.cur?fmt(d.cur):'';
 };
 [-100,-10,-1,-0.1,0.1,1,10,100].forEach(n=>button('curadj',(n>0?'+':'−')+String(Math.abs(n)).replace('.',','),()=>{
   d.cur=Math.max(0,Math.round((d.cur+n)*10)/10); $('cur').value=fmt(d.cur); if(!d.start||gpsOn()){d.km=d.cur; showKm(); draw()} mark();
@@ -351,19 +484,6 @@ tb.onclick=()=>{const k=Object.keys(names); setTheme(k[(k.indexOf(d.theme)+1)%k.
 grid.append(tb);
 setTheme(d.theme||'gece'); fit();
 
-// Paylaşım düğmesi
-const shareButton=document.createElement('button');
-shareButton.textContent='↗ Paylaş';
-shareButton.onclick=async()=>{
-  const data={title:'Gişeden Gişeye',text:'Araba hız ve km sayacı',url:location.href};
-  try{
-    if(navigator.share) await navigator.share(data);
-    else await navigator.clipboard.writeText(location.href);
-  }catch(e){}
-};
-grid.append(shareButton);
-fit();
-
 // GPS anlık hız
 const spd=document.createElement('div'); spd.style.cssText='font-size:18px;font-weight:800';
 $('top').before(spd);
@@ -384,6 +504,153 @@ setInterval(()=>{
   }
 },500);
 if(d.start) awake();
+
+// km bölümleri: kutu, sıra ve renk
+const sbox=document.createElement('div'); sbox.id='sbox'; kmrow.before(sbox); sbox.append(kmrow,$('adj'));
+$('curadj').parentNode.id='cbox';
+const num=b=>parseFloat(b.textContent.replace('−','-').replace(',','.'));
+['adj','curadj'].forEach(i=>[...$(i).children].sort((a,b)=>num(a)-num(b)).forEach(b=>{b.className=num(b)<0?'minus':'plus';$(i).append(b)}));
+fit();
+
+// buton renk ayarı
+const BTN={go:'Başlat / Gişe',end:'Bitir',pause:'Duraklat',mid:'Ortalama',say:'Söyle',reset:'Sıfırla',minus:'Sayaç −',plus:'Sayaç +',adim:'Sayaç Adım'};
+const PAL=['#f2b500','#c75b00','#c4161c','#b0176a','#6a2fc9','#1565c0','#00796b','#2e7d32','#5d4037','#455a64','#1b1f24','#f3e9d2'];
+let sel='go';
+const els=id=>$(id)?[$(id)]:[...document.querySelectorAll('.sade .'+id)];
+const paint=()=>Object.keys(BTN).forEach(id=>els(id).forEach(b=>{
+  const c=(d.colors||{})[id];
+  if(!c){b.style.removeProperty('background');b.style.removeProperty('color');return}
+  const n=parseInt(c.slice(1),16), light=(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150;
+  b.style.setProperty('background',c,'important'); b.style.setProperty('color',light?'#14181a':'#fff','important');
+}));
+const pan=document.createElement('div'); pan.hidden=true;
+pan.style.cssText='position:fixed;inset:0;z-index:30;background:#171b21;color:#fff;overflow:auto;padding:16px';
+pan.innerHTML='<b>1. Butonu seç</b><div id="pb" class="row" style="grid-template-columns:repeat(2,1fr)"></div><b>2. Rengine dokun</b><div id="pc" class="row" style="grid-template-columns:repeat(4,1fr)"></div><div id="pa" class="row" style="grid-template-columns:1fr"></div>';
+document.body.append(pan);
+const marks=()=>Object.keys(BTN).forEach((id,i)=>{const b=$('pb').children[i], c=(d.colors||{})[id];
+  b.style.cssText='padding:12px;border:3px solid '+(id===sel?'#fff':'transparent')+';border-bottom:8px solid '+(c||(id===sel?'#fff':'#555'))});
+Object.entries(BTN).forEach(([id,n])=>button('pb',n,()=>{sel=id;marks()}));
+PAL.forEach(c=>{button('pc','',()=>{d.colors={...d.colors,[sel]:c};save();paint();marks()});
+  $('pc').lastChild.style.cssText='height:52px;background:'+c+';border:2px solid #fff6'});
+button('pa','Hazır renklere dön',()=>{delete d.colors;save();paint();marks()});
+button('pa','✔ Tamam',()=>{pan.hidden=true});
+[...$('pa').children].forEach(b=>b.style.padding='15px');
+const rb=document.createElement('button'); rb.id='renk'; rb.textContent='🖌 Buton renkleri';
+rb.style.cssText='width:100%;padding:8px;margin-top:4px';
+rb.onclick=()=>{marks();pan.hidden=false};
+$('gps').before(rb); paint(); fit();
+
+// hız ve alınan km kadranları
+spd.style.display='none';
+const kad=document.createElement('div'); kad.id='kad';
+const kutu=(id,t,u)=>'<div id="'+id+'"><span>'+t+'</span><b>–</b><i><u></u></i><em>'+u+'</em></div>';
+kad.innerHTML=kutu('khiz','HIZ','km/sa')+kutu('kkm','ALINAN KM','GPS');
+spd.after(kad);
+const ciz=()=>{
+  const v=gpsOn()&&gpsV!=null?Math.round(gpsV):null, km=d.start&&gpsT?(d.trip||0):null;
+  const ort=d.start&&!d.pause&&!d.mark&&gpsOn()&&secs()>30&&d.trip>0?Math.round(d.trip/secs()*3600):0;
+  const h=$('khiz'), k=$('kkm');
+  h.querySelector('b').textContent=v??'–';
+  h.querySelector('u').style.width=v?Math.min(100,v/d.lim*100)+'%':'0';
+  h.querySelector('em').textContent='km/sa · limit '+d.lim;
+  h.className=v!=null&&v>d.lim+1?'fazla':'';
+  k.querySelector('b').textContent=km==null?'–':fmt(km);
+  k.querySelector('u').style.width=km==null?'0':(km%1)*100+'%';
+  k.querySelector('em').textContent=ort?'ortalama '+ort+' km/sa':'GPS ile';
+  k.className=ort>d.lim?'fazla':'';
+};
+setInterval(ciz,500); ciz(); fit();
+
+// kadrana dokununca ikisinin rengi birlikte değişir
+const KR=['klasik','gunduz','mavi','mor','siyah'];
+const boya=()=>kad.className=d.kad||'klasik';
+kad.onclick=()=>{d.kad=KR[(KR.indexOf(d.kad||'klasik')+1)%KR.length]; save(); boya()};
+boya();
+
+// sade sayaç butonları: eksi, adım, artı (basılı tutunca tekrarlar)
+const ADIM=[0.1,1,10,100];
+['adj','curadj'].forEach(id=>{
+  const eski=$(id), sira=document.createElement('div'); sira.className='sade'; sira.id='s'+id;
+  let i=1;
+  const yap=(sinif,yazi)=>{const b=document.createElement('button');b.className=sinif;b.textContent=yazi;sira.append(b);return b};
+  const eksi=yap('minus','−'), adim=yap('adim',''), arti=yap('plus','+');
+  const yaz=()=>adim.textContent='Adım '+String(ADIM[i]).replace('.',',');
+  adim.onclick=()=>{i=(i+1)%ADIM.length;yaz()};
+  const bas=yon=>[...eski.children].find(b=>num(b)===yon*ADIM[i]).click();
+  [[eksi,-1],[arti,1]].forEach(([b,yon])=>{
+    let bekle,tekrar;
+    const dur=()=>{clearTimeout(bekle);clearInterval(tekrar)};
+    b.onpointerdown=()=>{dur();bas(yon);bekle=setTimeout(()=>tekrar=setInterval(()=>bas(yon),180),500)};
+    b.onpointerup=b.onpointerleave=b.onpointercancel=dur;
+    b.onclick=e=>{if(e.detail===0)bas(yon)};
+    b.oncontextmenu=e=>e.preventDefault();
+  });
+  yaz(); eski.after(sira); eski.style.setProperty('display','none','important');
+});
+fit();
+paint();
+
+// ortalama sonucu: büyük tabela
+const kart=document.createElement('div'); kart.id='kart'; kart.hidden=true;
+kart.innerHTML='<div id="ktab"><span>ORTALAMAN</span><b id="knum"></b><span>km/sa</span></div><p id="kmsg"></p><small>Kapatmak için dokun</small>';
+document.body.append(kart); $('res').style.display='none';
+let kapat;
+const gizle=()=>{clearTimeout(kapat);kart.hidden=true}; kart.onclick=gizle;
+const hesapla=$('mid').onclick;
+$('mid').onclick=()=>{
+  hesapla();
+  const t=$('res').textContent, m=t.match(/^Ortalaman (\d+)/), a=m?+m[1]:0, fark=a-d.lim;
+  kart.className=!a?'bilgi':fark>0?'kirmizi':fark>-5?'sari':'yesil';
+  $('knum').textContent=a||'–';
+  $('kmsg').textContent=!a?t:(fark>0?'Limiti '+fark+' km/sa aştın, yavaşla':fark>-5?'Dikkat, limite yaklaştın':'Limitin '+(-fark)+' km/sa altındasın')+(d.est?' (başlangıç tahmini)':'');
+  kart.hidden=false; clearTimeout(kapat); kapat=setTimeout(gizle,7000);
+};
+
+// Google harita kutusu
+const harita=document.createElement('div'); harita.id='harita';
+harita.innerHTML='<div id="hbos">Harita için GPS bekleniyor</div><iframe id="hcerceve" title="Konumum" referrerpolicy="no-referrer-when-downgrade" hidden></iframe><button id="hbuyut">⤢ Büyüt</button>';
+kad.after(harita);
+let hyer=null, hzaman=0;
+const hguncelle=()=>{
+  const yer=gpsT&&last?last:weak;
+  if(!yer||document.hidden) return;
+  if(hyer&&(Date.now()-hzaman<15000||metres(hyer,yer)<150)) return;
+  hyer={lat:yer.lat,lon:yer.lon}; hzaman=Date.now();
+  $('hcerceve').src='https://maps.google.com/maps?q='+hyer.lat+','+hyer.lon+'&z=15&hl=tr&output=embed';
+  $('hcerceve').hidden=false; $('hbos').hidden=true;
+};
+$('hbuyut').onclick=()=>{const b=harita.classList.toggle('buyuk'); $('hbuyut').textContent=b?'✕ Haritayı küçült':'⤢ Büyüt'; if(b) document.body.append(harita); else kad.after(harita); hyer=null; hzaman=0; hguncelle(); fit()};
+setInterval(hguncelle,1000); fit();
+
+// harita: yenile, Google Haritalar'da aç, internet durumu
+const hek=document.createElement('div'); hek.id='hek';
+hek.innerHTML='<button id="hyenile">↻ Konumu yenile</button><a id="hac" target="_blank" rel="noopener">Google Haritalar’da aç</a>';
+harita.append(hek);
+$('hyenile').onclick=()=>{hyer=null;hzaman=0;hguncelle()};
+setInterval(()=>{
+  if(last) $('hac').href='https://www.google.com/maps/search/?api=1&query='+last.lat+','+last.lon;
+  if(!hyer) $('hbos').textContent=!navigator.onLine?'İnternet yok, harita açılamıyor':$('gps').textContent+' (denemek için dokun)';
+},1000);
+// ilk açılış bilgisi
+if(!d.tamam){
+  const bilgi=document.createElement('div'); bilgi.id='bilgi';
+  bilgi.innerHTML='<h2>Önemli</h2><p>Bu uygulama yardımcıdır, resmi hız ölçümü değildir. GPS ve tahmini km yanılabilir. Tabelaları ve araç göstergesini esas alın.</p><p>Araç sürerken telefonla uğraşmayın. Harita açıkken konumunuz Google’a gönderilir.</p><button>Anladım</button>';
+  document.body.append(bilgi);
+  bilgi.querySelector('button').onclick=()=>{d.tamam=1;save();bilgi.remove()};
+}
+$('hbos').style.cssText+=';padding:8px 70px 8px 8px;text-align:center;font-size:14px';
+$('hbos').onclick=()=>{$('gps').textContent='GPS aranıyor…'; startGps()};
+
+const shareButton=document.createElement('button');
+shareButton.textContent='↗ Paylaş';
+shareButton.onclick=async()=>{
+  const data={title:'Gişeden Gişeye',text:'Araba hız ve km sayacı',url:location.href};
+  try{
+    if(navigator.share) await navigator.share(data);
+    else await navigator.clipboard.writeText(location.href);
+  }catch(e){}
+};
+grid.append(shareButton);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
